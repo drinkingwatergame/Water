@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>每日喝水挑戰</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💧%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#eef7fb;--card:#fff;--text:#16323f;--sub:#5b7885;--line:#cfe3ec;--water:#3aa7de;--water2:#7fd0f5;--gold1:#f7c948;--gold2:#e0a100;--accent:#1d86bd}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1e26;--card:#18303b;--text:#e6f3f9;--sub:#93b2c0;--line:#2b4856;--accent:#5cc0ee}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;padding:16px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom));max-width:900px;margin-inline:auto}
+h1{margin:8px 0 2px;font-size:26px}
+.sub{color:var(--sub);font-size:14px;margin-bottom:6px}
+.st{font-size:13px;color:var(--gold2);min-height:18px;margin-bottom:8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.chart{position:relative;height:260px;display:flex;align-items:flex-end;gap:10px;padding:26px 8px 0 36px;overflow-x:auto}
+.goal{position:absolute;left:36px;right:0;top:26px;border-top:2px dashed var(--gold2);pointer-events:none}
+.goal span{position:absolute;left:-36px;top:-10px;font-size:11px;color:var(--gold2)}
+.col{flex:1;min-width:52px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.track{width:100%;max-width:70px;flex:1;display:flex;align-items:flex-end;background:rgba(58,167,222,.08);border-radius:10px 10px 0 0}
+.bar{width:100%;border-radius:10px 10px 0 0;background:linear-gradient(var(--water2),var(--water));transition:height .5s}
+.bar.gold{background:linear-gradient(var(--gold1),var(--gold2));box-shadow:0 0 14px rgba(247,201,72,.7)}
+.val{font-size:12px;font-weight:700;margin-bottom:3px;white-space:nowrap}
+.lbl{font-size:13px;margin-top:6px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;height:20px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.card.done{border-color:var(--gold2);box-shadow:0 0 0 2px rgba(224,161,0,.25)}
+.card .top{display:flex;gap:6px;align-items:center}
+input{font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.name{flex:1;font-weight:700}
+.x{border:none;background:none;color:var(--sub);font-size:20px;cursor:pointer;padding:0 6px}
+.total{font-size:22px;font-weight:800;margin:8px 0 2px}
+.total small{font-size:13px;color:var(--sub);font-weight:400}
+.row{display:flex;gap:6px;margin-top:8px}
+.row input{flex:1;width:100%}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:#fff;padding:8px 12px}
+button.ghost{background:transparent;color:var(--accent)}
+.quick{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.quick button{padding:5px 10px;font-size:13px}
+.add{width:100%;margin-top:12px;padding:12px;font-size:16px}
+.msg{font-size:12px;color:var(--gold2);height:16px;margin-top:4px}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wd{text-align:center;font-size:12px;color:var(--sub)}
+.day{min-height:54px;border:1px solid var(--line);border-radius:8px;padding:3px;font-size:12px;cursor:pointer;display:flex;flex-direction:column;overflow:hidden}
+.day.champ{background:linear-gradient(var(--gold1),var(--gold2));color:#3a2a00;border-color:var(--gold2);box-shadow:0 0 8px rgba(247,201,72,.6)}
+.day.tod .dn{text-decoration:underline}
+.day.sel{outline:2px solid var(--accent)}
+.dn{font-weight:700}
+.cn{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtitle{margin:12px 0 2px;font-weight:700}
+.rrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;margin-top:6px;border:1px solid var(--line)}
+.rrow.gold{background:linear-gradient(var(--gold1),var(--gold2));color:#3a2a00;border-color:var(--gold2)}
+.rrow .rn{flex:1}
+.rrow input{width:90px;padding:4px 6px}
+.rrow.gold input{color:#3a2a00;border-color:rgba(0,0,0,.3)}
+</style>
+</head>
+<body>
+<h1>💧 每日喝水挑戰</h1>
+<div class="sub" id="date"></div>
+<div class="st" id="status">連線中…</div>
+<div class="panel"><div class="chart" id="chart"></div></div>
+<div class="people" id="people"></div>
+<button class="add" id="addBtn">＋ 新增一個人</button>
+<div class="panel" style="margin-top:14px" id="cal"></div>
+<script>
+var BASE='https://drinking-water-game-default-rtdb.asia-southeast1.firebasedatabase.app';
+var GOAL=2000;
+var today=(function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+var people=null,days={},sel=today,calY,calM,pending=false;
+(function(){var p=today.split('-');calY=+p[0];calM=+p[1]-1})();
+document.getElementById('date').textContent='今天 '+today+'　目標每人 '+GOAL+' cc，達標會變金色！全家共用同一份紀錄。';
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function status(t){document.getElementById('status').textContent=t||''}
+function api(method,path,body){
+  return fetch(BASE+'/'+path+'.json',{method:method,body:body===undefined?undefined:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()});
+}
+function fail(){status('連不上資料庫，請檢查網路後再試一次。')}
+function amt(date,id){var d=days[date];return d&&Number(d[id])||0}
+function dk(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function ranking(date){return(people||[]).map(function(p,i){return{p:p,v:amt(date,p.id),i:i}}).sort(function(a,b){return b.v-a.v||a.i-b.i})}
+function load(){
+  return api('GET','').then(function(root){
+    if(root===null){
+      var seed={seeded:true,people:{p1:{name:'爹',n:1},p2:{name:'娘',n:2},p3:{name:'大姐頭',n:3},p4:{name:'樂',n:4},p5:{name:'昊',n:5}},days:{'2026-12-08':{p1:2000,p2:2000,p3:1500,p4:800,p5:1200}}};
+      return api('PUT','',seed).then(function(){return seed});
+    }
+    return root;
+  }).then(function(root){
+    var pp=root.people||{};
+    people=Object.keys(pp).map(function(id){return{id:id,name:String(pp[id].name||''),n:Number(pp[id].n)||0}}).sort(function(a,b){return a.n-b.n});
+    days=root.days||{};
+    status('');renderAll();
+  }).catch(fail);
+}
+function addAmt(date,id,n){
+  days[date]=days[date]||{};days[date][id]=amt(date,id)+n;renderAll();
+  var o={};o[id]={'.sv':{increment:n}};
+  api('PATCH','days/'+date,o).then(load).catch(fail);
+}
+function setAmt(date,id,v){
+  days[date]=days[date]||{};days[date][id]=v;renderAll();
+  var o={};o[id]=v;
+  api('PATCH','days/'+date,o).then(load).catch(fail);
+}
+function renderChart(){
+  var h='<div class="goal"><span>'+GOAL+'</span></div>';
+  (people||[]).forEach(function(p){
+    var v=amt(today,p.id),pct=Math.min(v/GOAL,1)*100,gold=v>=GOAL;
+    h+='<div class="col"><div class="val">'+(gold?'🏆 ':'')+v+'</div><div class="track"><div class="bar'+(gold?' gold':'')+'" style="height:'+pct+'%"></div></div><div class="lbl">'+esc(p.name)+'</div></div>';
+  });
+  document.getElementById('chart').innerHTML=h;
+}
+function renderCards(){
+  var h='';
+  (people||[]).forEach(function(p){
+    var v=amt(today,p.id),gold=v>=GOAL;
+    h+='<div class="card'+(gold?' done':'')+'" data-id="'+esc(p.id)+'">'+
+    '<div class="top"><input class="name" value="'+esc(p.name)+'" maxlength="12" aria-label="名字"><button class="x" data-act="del" title="移除">×</button></div>'+
+    '<div class="total">'+v+' cc <small>/ '+GOAL+'</small></div>'+
+    '<div class="msg">'+(gold?'🎉 今天達標了！':'還差 '+(GOAL-v)+' cc')+'</div>'+
+    '<div class="row"><input type="number" inputmode="numeric" min="1" placeholder="輸入 cc"><button data-act="add">加上去</button></div>'+
+    '<div class="quick"><button class="ghost" data-act="q" data-n="100">+100</button><button class="ghost" data-act="q" data-n="250">+250</button><button class="ghost" data-act="q" data-n="500">+500</button><button class="ghost" data-act="reset">歸零</button></div>'+
+    '</div>';
+  });
+  document.getElementById('people').innerHTML=h;
+}
+function renderCal(){
+  var first=new Date(calY,calM,1).getDay(),dn=new Date(calY,calM+1,0).getDate(),i,d;
+  var h='<div class="calhead"><button class="ghost" data-cal="prev">‹</button><b>'+calY+' 年 '+(calM+1)+' 月</b><button class="ghost" data-cal="next">›</button></div><div class="calgrid">';
+  ['日','一','二','三','四','五','六'].forEach(function(w){h+='<div class="wd">'+w+'</div>'});
+  for(i=0;i<first;i++)h+='<div></div>';
+  for(d=1;d<=dn;d++){
+    var key=dk(calY,calM,d),r=ranking(key),ch=r.length&&r[0].v>0?r[0]:null;
+    h+='<div class="day'+(ch?' champ':'')+(key===sel?' sel':'')+(key===today?' tod':'')+'" data-d="'+key+'"><span class="dn">'+d+'</span>'+(ch?'<span class="cn">🏆'+esc(ch.p.name)+'</span><span class="cn">'+ch.v+'</span>':'')+'</div>';
+  }
+  h+='</div><div class="dtitle">'+sel+' 的喝水排名（可直接修改 cc）</div>';
+  ranking(sel).forEach(function(x,idx){
+    var gold=idx===0&&x.v>0;
+    h+='<div class="rrow'+(gold?' gold':'')+'"><span>'+(gold?'🏆':(idx+1))+'</span><span class="rn">'+esc(x.p.name)+'</span><input type="number" inputmode="numeric" min="0" data-id="'+esc(x.p.id)+'" value="'+x.v+'"><span>cc</span></div>';
+  });
+  document.getElementById('cal').innerHTML=h;
+}
+function typing(){var a=document.activeElement;return a&&a.tagName==='INPUT'&&(a.closest('#people')||a.closest('#cal'))}
+function renderAll(){
+  if(typing()){pending=true;renderChart();return}
+  pending=false;renderChart();renderCards();renderCal();
+}
+document.addEventListener('focusout',function(){setTimeout(function(){if(pending&&!typing())renderAll()},0)});
+var box=document.getElementById('people');
+box.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b||!people)return;
+  var card=b.closest('.card'),id=card.getAttribute('data-id'),act=b.getAttribute('data-act');
+  if(act==='add'){var n=Math.round(Number(card.querySelector('input[type=number]').value));if(n>0)addAmt(today,id,n)}
+  else if(act==='q'){addAmt(today,id,Number(b.getAttribute('data-n')))}
+  else if(act==='reset'){setAmt(today,id,0)}
+  else if(act==='del'){
+    if(people.length<=1)return;
+    if(b.getAttribute('data-sure')!=='1'){b.setAttribute('data-sure','1');b.textContent='確定?';setTimeout(function(){b.setAttribute('data-sure','');b.textContent='×'},2500);return}
+    people=people.filter(function(p){return p.id!==id});renderAll();
+    api('DELETE','people/'+id).then(load).catch(fail);
+  }
+});
+box.addEventListener('input',function(e){
+  if(!e.target.classList.contains('name')||!people)return;
+  var id=e.target.closest('.card').getAttribute('data-id');
+  people.forEach(function(p){if(p.id===id)p.name=e.target.value});
+  renderChart();
+});
+box.addEventListener('change',function(e){
+  if(!e.target.classList.contains('name'))return;
+  var id=e.target.closest('.card').getAttribute('data-id');
+  api('PATCH','people/'+id,{name:e.target.value}).then(load).catch(fail);
+});
+box.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&e.target.type==='number'){
+    var id=e.target.closest('.card').getAttribute('data-id'),n=Math.round(Number(e.target.value));
+    if(n>0){e.target.value='';addAmt(today,id,n)}
+  }
+});
+document.getElementById('addBtn').addEventListener('click',function(){
+  if(!people)return;
+  var id='p'+Date.now(),name='新朋友'+(people.length+1);
+  people.push({id:id,name:name,n:Date.now()});renderAll();
+  api('PUT','people/'+id,{name:name,n:Date.now()}).then(load).catch(fail);
+});
+var calBox=document.getElementById('cal');
+calBox.addEventListener('click',function(e){
+  var b=e.target.closest('[data-cal]');
+  if(b){calM+=b.getAttribute('data-cal')==='next'?1:-1;if(calM>11){calM=0;calY++}if(calM<0){calM=11;calY--}renderCal();return}
+  var c=e.target.closest('.day');
+  if(c){sel=c.getAttribute('data-d');renderCal()}
+});
+calBox.addEventListener('change',function(e){
+  if(e.target.type!=='number')return;
+  setAmt(sel,e.target.getAttribute('data-id'),Math.max(0,Math.round(Number(e.target.value))||0));
+});
+renderAll();
+load();
+setInterval(function(){if(!document.hidden)load()},5000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+</script>
+</body>
+</html>
